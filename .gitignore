@@ -1,0 +1,13 @@
+Thumbs.db
+desktop.ini
+.DS_Store
+.obsidian/
+__pycache__/
+solucion/windows/zabbix_agent2-*.msi
+
+# Opciones configuradas:
+# ----------------------
+# Thumbs.db, desktop.ini y .DS_Store -> archivos que crean Windows y macOS en cada carpeta
+# .obsidian/ -> configuración de mi bóveda de Obsidian, no es parte del proyecto
+# __pycache__/ -> restos de lanzar los scripts de Python en local
+# zabbix_agent2-*.msi -> el instalador se descarga de Zabbix y no se redistribuye en el repositorio

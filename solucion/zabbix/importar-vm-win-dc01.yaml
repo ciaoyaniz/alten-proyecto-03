@@ -1,0 +1,81 @@
+zabbix_export:
+  version: '7.4'
+  host_groups:
+    - uuid: 484f7fbfa8c54f0c9635e58dddefdf08
+      name: 'Servidores Windows'
+  hosts:
+    - host: vm-win-dc01
+      name: vm-win-dc01
+      templates:
+        - name: 'Windows by Zabbix agent'
+      groups:
+        - name: 'Servidores Windows'
+      interfaces:
+        - ip: 192.168.60.80
+          interface_ref: if1
+      items:
+        - name: 'CPU: uso total'
+          key: 'perf_counter_en["\Processor(_Total)\% Processor Time"]'
+          delay: 30s
+          value_type: FLOAT
+          units: '%'
+          interface_ref: if1
+          triggers:
+            - expression: 'avg(/vm-win-dc01/perf_counter_en["\Processor(_Total)\% Processor Time"],3m)>{$LAB.CPU.MAX}'
+              name: 'CPU de vm-win-dc01 por encima del 85 %'
+              priority: HIGH
+        - name: 'RAM: disponible'
+          key: 'vm.memory.size[pavailable]'
+          value_type: FLOAT
+          units: '%'
+          interface_ref: if1
+        - name: 'Disco C: libre'
+          key: 'vfs.fs.size[C:,pfree]'
+          value_type: FLOAT
+          units: '%'
+          interface_ref: if1
+          triggers:
+            - expression: 'last(/vm-win-dc01/vfs.fs.size[C:,pfree])<{$LAB.DISCO.LIBRE.MIN}'
+              name: 'Espacio libre en C: de vm-win-dc01 por debajo del 10 %'
+              priority: HIGH
+        - name: 'Servicio DHCP'
+          key: 'service.info[DHCPServer,state]'
+          delay: 30s
+          interface_ref: if1
+          triggers:
+            - expression: 'last(/vm-win-dc01/service.info[DHCPServer,state])<>0'
+              name: 'Servicio DHCP parado en vm-win-dc01'
+              priority: HIGH
+        - name: 'Servicio DNS'
+          key: 'service.info[DNS,state]'
+          delay: 30s
+          interface_ref: if1
+          triggers:
+            - expression: 'last(/vm-win-dc01/service.info[DNS,state])<>0'
+              name: 'Servicio DNS parado en vm-win-dc01'
+              priority: HIGH
+        - name: 'Servicio AD DS'
+          key: 'service.info[NTDS,state]'
+          delay: 30s
+          interface_ref: if1
+          triggers:
+            - expression: 'last(/vm-win-dc01/service.info[NTDS,state])<>0'
+              name: 'Servicio AD DS parado en vm-win-dc01'
+              priority: HIGH
+        - name: 'Latencia hacia vm-win-dc01'
+          type: SIMPLE
+          key: 'icmppingsec[192.168.60.80]'
+          value_type: FLOAT
+          units: s
+          interface_ref: if1
+        - name: 'Latencia hacia vm-w11-cli01'
+          type: SIMPLE
+          key: 'icmppingsec[192.168.60.220]'
+          value_type: FLOAT
+          units: s
+          interface_ref: if1
+      macros:
+        - macro: '{$LAB.CPU.MAX}'
+          value: '85'
+        - macro: '{$LAB.DISCO.LIBRE.MIN}'
+          value: '10'
